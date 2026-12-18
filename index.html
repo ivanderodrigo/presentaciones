@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+<meta name="robots" content="noindex,nofollow,noarchive">
+<style id="wc-access-style">html:not(.wc-access-ok) body{visibility:hidden!important}</style>
+<script id="wc-access-gate">
+(()=>{'use strict';
+const key='westcon-hub-access-v1', ttl=12*60*60*1000;
+const login='/estrategia/hub/acceso.html?next='+encodeURIComponent(location.pathname+location.search+location.hash);
+function check(){let ok=false;try{const expiry=Number(localStorage.getItem(key));ok=expiry>Date.now()&&expiry<=Date.now()+ttl}catch{}document.documentElement.classList.toggle('wc-access-ok',ok);if(!ok)location.replace(login);return ok}
+if(check()){window.addEventListener('storage',e=>{if(e.key===key||e.key===null)check()});window.addEventListener('pageshow',check);document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});setInterval(check,60000)}
+})();
+</script>
+
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="description" content="Westcon Presentation Builder — construye presentaciones FY27 ad-hoc de forma visual y sencilla." />
+  <title>Westcon Presentation Builder · v5.8</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=20261214-rosco" />
+  <meta name="theme-color" content="#082c3a" />
+  <meta name="application-name" content="Westcon Presentation Builder" />
+  <link rel="stylesheet" href="builder.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img src="favicon.svg?v=20261214-rosco" alt="Westcon" style="width:40px;height:40px;object-fit:contain" />
+      <div><strong>Presentation Builder</strong><span>FY27 · v5.8</span></div>
+    </div>
+    <div class="top-actions">
+      <button class="btn ghost" id="newDeckBtn">Nuevo</button>
+      <button class="btn ghost" id="personalizeBtn">Portada personalizada</button>
+      <button class="btn primary" id="generateBtn">Generar PowerPoint</button>
+    </div>
+  </header>
+
+  <main class="page">
+    <section class="intro">
+      <div>
+        <span class="eyebrow">CONSTRUYE TU PRESENTACIÓN</span>
+        <h1>Elige slides. Ordénalas. Genera.</h1>
+        <p>Parte del deck FY27, busca por fabricante, tecnología o vertical y añade únicamente lo que necesitas.</p>
+      </div>
+      <div class="deck-counter"><strong id="deckCount">0</strong><span>slides</span></div>
+    </section>
+
+    <section class="builder-tools card">
+      <div class="search-row">
+        <div class="search-box">
+          <span>⌕</span>
+          <input id="searchSlides" placeholder="Busca o añade un tema: AttackIQ, Cloudflare, Sanidad, SASE, 3D Lab..." autocomplete="off" />
+          <button id="clearSearchBtn" class="clear-search" aria-label="Limpiar">×</button>
+        </div>
+        <button class="btn secondary" id="customSlideBtn">＋ Slide de texto</button>
+      </div>
+      <div class="filters" id="filters">
+        <button class="active" data-filter="all">Todo</button>
+        <button data-filter="corporate">Corporativo</button>
+        <button data-filter="cyber">Ciberseguridad</button>
+        <button data-filter="network">Networking</button>
+        <button data-filter="cloud">Cloud / UC / Automatización</button>
+        <button data-filter="service">Servicios</button>
+        <button data-filter="vertical">Verticales</button>
+        <button data-filter="vendor">Fabricantes</button>
+      </div>
+    </section>
+
+    <section class="blocks-section">
+      <div class="section-head">
+        <div><span class="eyebrow">BLOQUES TEMÁTICOS</span><h2>Añade un bloque completo si te ahorra tiempo</h2></div>
+        <small>Después puedes quitar o reordenar cualquier slide.</small>
+      </div>
+      <div id="themeBlocks" class="theme-blocks"></div>
+    </section>
+
+    <section class="workspace">
+      <section class="library card">
+        <div class="panel-head">
+          <div><span class="eyebrow">BIBLIOTECA</span><h2>Slides disponibles</h2></div>
+          <span id="libraryCount" class="count-pill">0</span>
+        </div>
+        <div id="libraryGrid" class="library-grid"></div>
+      </section>
+
+      <aside class="deck card">
+        <div class="panel-head">
+          <div><span class="eyebrow">TU PRESENTACIÓN</span><h2>Orden final</h2></div>
+          <button class="text-btn" id="clearDeckBtn">Vaciar</button>
+        </div>
+        <div id="emptyDeck" class="empty-deck">
+          <div>＋</div>
+          <strong>Añade tu primera slide</strong>
+          <span>Usa la biblioteca o uno de los bloques temáticos.</span>
+        </div>
+        <div id="deckList" class="deck-list"></div>
+        <div class="deck-hint">Arrastra para cambiar el orden · clic en una miniatura para verla grande</div>
+      </aside>
+    </section>
+  </main>
+
+  <dialog id="previewDialog" class="preview-dialog">
+    <div class="dialog-bar">
+      <div><span class="eyebrow" id="previewKicker">PREVISUALIZACIÓN</span><strong id="previewTitle"></strong></div>
+      <div>
+        <button class="btn secondary small" id="previewAddBtn">＋ Añadir</button>
+        <button class="icon-btn" id="closePreviewBtn">×</button>
+      </div>
+    </div>
+    <div id="previewStage" class="preview-stage"></div>
+  </dialog>
+
+  <dialog id="personalizeDialog" class="form-dialog">
+    <form method="dialog">
+      <div class="dialog-title"><div><span class="eyebrow">PORTADA PERSONALIZADA</span><h2>Solo si la necesitas</h2></div><button value="cancel" class="icon-btn">×</button></div>
+      <label>Título / cliente <input id="coverTitle" placeholder="Ej. SATEC" /></label>
+      <label>Subtítulo / objetivo <textarea id="coverSubtitle" rows="3" placeholder="Ej. Oportunidades conjuntas en Networking y Ciberseguridad"></textarea></label>
+      <div class="dialog-actions"><button value="cancel" class="btn ghost">Cancelar</button><button type="button" class="btn primary" id="addCoverBtn">Añadir portada</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="customDialog" class="form-dialog">
+    <form method="dialog">
+      <div class="dialog-title"><div><span class="eyebrow">SLIDE DE TEXTO</span><h2>Añade un tema propio</h2></div><button value="cancel" class="icon-btn">×</button></div>
+      <label>Título <input id="customTitle" placeholder="Título de la slide" /></label>
+      <label>Contenido <textarea id="customBody" rows="7" placeholder="Una idea por línea. Se convertirá en bullets editables."></textarea></label>
+      <div class="dialog-actions"><button value="cancel" class="btn ghost">Cancelar</button><button type="button" class="btn primary" id="addCustomBtn">Añadir slide</button></div>
+    </form>
+  </dialog>
+
+  <script src="vendor/pptxgen.bundle.js"></script>
+  <script src="data/knowledge.js"></script>
+  <script src="data/vendor-intelligence.js"></script>
+  <script src="data/taxonomy.js"></script>
+  <script src="data/vendor-logo-map.js"></script>
+  <script src="data/slide-index.js"></script>
+  <script src="data/vertical-content.js"></script>
+  <script src="builder.js?v=5.8-guest1"></script>
+</body>
+</html>
